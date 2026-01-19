@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Trasferimento file stazioni Flame</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .stat-value { font-size: 2.2rem; font-weight: 700; }
+        .stat-label { font-size: 0.9rem; color: #6c757d; text-transform: uppercase; }
+        .log-container { background-color: #212529; color: #e9ecef; font-family: monospace; font-size: 0.85em; height: 350px; overflow-y: scroll; white-space: pre-wrap; }
+        .table-sm td, .table-sm th { padding: 0.6rem; vertical-align: middle; }
+        #toast-message { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1050; }
+        .card-header h2 { margin-bottom: 0; font-size: 1.25rem; }
+        .nav-tabs .nav-link { color: #6c757d; }
+        .nav-tabs .nav-link.active { color: #0d6efd; font-weight: 500; }
+        .form-check-input { width: 1.5em; height: 1.5em; }
+        .station-header > div { font-weight: 500; font-size: 0.9em; color: #495057; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="display-6">Trasferimento file stazioni Flame</h1>
+            </div>
+        
+        <div class="card mb-4 shadow-sm">
+            <h2 class="card-header h5">Panoramica Generale</h2>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-lg-3 col-md-6 mb-3"><div class="card h-100"><div class="card-body"><div id="files-today" class="stat-value text-primary">0</div><div class="stat-label">File Trasferiti Oggi</div></div></div></div>
+                    <div class="col-lg-3 col-md-6 mb-3"><div class="card h-100"><div class="card-body"><div id="size-today" class="stat-value text-info">0</div><div class="stat-label">Dati Trasferiti Oggi (MB)</div></div></div></div>
+                    <div class="col-lg-3 col-md-6 mb-3"><div class="card h-100"><div class="card-body"><div id="errors-today" class="stat-value text-danger">0</div><div class="stat-label">Errori Oggi</div></div></div></div>
+                    <div class="col-lg-3 col-md-6 mb-3"><div class="card h-100"><div class="card-body"><div id="worker-status-text" class="stat-value fs-5">Caricamento...</div><div class="stat-label">Stato del Servizio</div></div></div></div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <h3 class="fs-5">Stato Individuale Stazioni</h3>
+                </div>
+
+                <ul class="nav nav-tabs mt-2" id="station-tabs" role="tablist">
+                    <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-tutte" data-bs-toggle="tab" type="button" role="tab" data-location="Tutte">Tutte</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-etna" data-bs-toggle="tab" type="button" role="tab" data-location="Etna">Etna</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-stromboli" data-bs-toggle="tab" type="button" role="tab" data-location="Stromboli">Stromboli</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-vulcano" data-bs-toggle="tab" type="button" role="tab" data-location="Vulcano">Vulcano</button></li>
+                </ul>
+                <div class="tab-content" id="station-tabs-content">
+                    <div class="tab-pane fade show active" id="tab-pane-tutte" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle" id="station-statuses-table">
+                                <thead><tr><th>Stazione</th><th>Località</th><th>Ultimo Contatto</th><th>Stato</th><th>File Trasferiti</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xl-7 mb-4">
+                <div class="card shadow-sm h-100">
+                    <h2 class="card-header h5">Configurazione e Controlli</h2>
+                    <div class="card-body">
+                        <h3 class="fs-6">Controlli Servizio</h3>
+                        <div id="controls" class="mb-4">
+                            <button class="btn btn-success me-2" onclick="controlWorker('start')"><i class="bi bi-play-fill"></i> AVVIA</button>
+                            <button class="btn btn-danger me-2" onclick="controlWorker('stop')"><i class="bi bi-stop-fill"></i> STOP</button>
+                            <button class="btn btn-info text-white" onclick="controlWorker('restart')"><i class="bi bi-arrow-clockwise"></i> RIAVVIA</button>
+                        </div>
+                        
+                        <h3 class="fs-6 mt-4">Configurazione Stazioni</h3>
+                        <div class="station-header row g-2 mb-2 px-2">
+                            <div class="col-sm-3">Nome Stazione</div>
+                            <div class="col-sm-4">URL</div>
+                            <div class="col-sm-2">Località</div>
+                            <div class="col-sm-2 text-center">Cancella?</div>
+                            <div class="col-sm-1 text-end">Azione</div>
+                        </div>
+                        <div id="stations-list"></div>
+                        <button class="btn btn-secondary mt-2" onclick="addStationRow()"><i class="bi bi-plus-circle"></i> Aggiungi Stazione</button>
+                        <button class="btn btn-primary mt-2" onclick="saveStations()"><i class="bi bi-save"></i> Salva Configurazione</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" id="logTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="log-tab" data-bs-toggle="tab" data-bs-target="#log-pane" type="button" role="tab">Log Completo</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="transfers-tab" data-bs-toggle="tab" data-bs-target="#transfers-pane" type="button" role="tab">Ultimi Trasferimenti</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="errors-tab" data-bs-toggle="tab" data-bs-target="#errors-pane" type="button" role="tab">Ultimi Errori</button></li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="myTabContent">
+                            <div class="tab-pane fade show active" id="log-pane" role="tabpanel">
+                                <div class="log-container p-2 rounded"><pre id="full-log" class="m-0"></pre></div>
+                            </div>
+                            <div class="tab-pane fade" id="transfers-pane" role="tabpanel">
+                                <div class="table-responsive"><table class="table table-sm table-striped" id="last-transfers-table"><thead><tr><th>Orario</th><th>Stazione</th><th>File</th><th>Dim. (KB)</th></tr></thead><tbody></tbody></table></div>
+                            </div>
+                            <div class="tab-pane fade" id="errors-pane" role="tabpanel">
+                                <div class="table-responsive"><table class="table table-sm table-striped" id="last-errors-table"><thead><tr><th>Orario</th><th>Stazione</th><th>Messaggio</th></tr></thead><tbody></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+    <div id="toast-message" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const toastElement = document.getElementById('toast-message'), toast = new bootstrap.Toast(toastElement);
+            let allStationsData = [];
+            let currentFilterLocation = 'Tutte';
+
+            async function fetchJSON(url, options = {}) {
+                const response = await fetch(url, options);
+                const text = await response.text();
+                try { return JSON.parse(text); } catch { console.error("Risposta non JSON:", text); throw new Error("Errore parsing JSON"); }
+            }
+
+            function renderStationTable() {
+                const filteredStations = allStationsData.filter(s => currentFilterLocation === 'Tutte' || s.location === currentFilterLocation);
+                const statusTable = document.getElementById('station-statuses-table').tBodies[0];
+                statusTable.innerHTML = '';
+                if (filteredStations.length > 0) {
+                    filteredStations.forEach(s => {
+                        let badgeClass = 'bg-secondary';
+                        if (s.status === 'Online') badgeClass = 'bg-success';
+                        else if (s.status === 'Offline') badgeClass = 'bg-danger';
+                        else if (s.status === 'Errore') badgeClass = 'bg-warning text-dark';
+                        // La location è sempre definita grazie alla correzione in app.py
+                        statusTable.innerHTML += `<tr><td><strong>${s.name}</strong></td><td>${s.location || 'N/A'}</td><td>${s.last_contact}</td><td><span class="badge ${badgeClass}">${s.status}</span></td><td>${s.files_today}</td></tr>`;
+                    });
+                } else { statusTable.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Nessuna stazione trovata per questa località.</td></tr>'; }
+            }
+
+            async function updateDashboard(month = null) {
+                try {
+                    let url = '/dashboard-data';
+                    const data = await fetchJSON(url);
+
+                    document.getElementById('files-today').innerText = data.stats.files_today;
+                    document.getElementById('size-today').innerText = data.stats.size_today_mb;
+                    document.getElementById('errors-today').innerText = data.stats.errors_today;
+                    const workerStatus = document.getElementById('worker-status-text');
+                    workerStatus.innerText = data.worker_status.message;
+                    workerStatus.className = 'stat-value fs-5 ' + ((data.worker_status.status === 'running' || data.worker_status.status === 'idle') ? 'text-success' : 'text-danger');
+
+                    allStationsData = data.station_statuses || [];
+                    renderStationTable();
+
+                    // --- CORREZIONE CHIAVE: Popolamento schede log ---
+                    const transfersTable = document.getElementById('last-transfers-table').tBodies[0];
+                    transfersTable.innerHTML = '';
+                    if (data.last_transfers?.length > 0) {
+                        data.last_transfers.forEach(r => { transfersTable.innerHTML += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`; });
+                    } else { transfersTable.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Nessun trasferimento recente.</td></tr>'; }
+                    
+                    const errorsTable = document.getElementById('last-errors-table').tBodies[0];
+                    errorsTable.innerHTML = '';
+                    if (data.last_errors?.length > 0) {
+                        data.last_errors.forEach(r => { errorsTable.innerHTML += `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[4] || r[3]}</td></tr>`; });
+                    } else { errorsTable.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Nessun errore recente.</td></tr>'; }
+
+                    const logContainer = document.getElementById('full-log');
+                    if (data.full_log && Array.isArray(data.full_log)) {
+                        logContainer.textContent = data.full_log.map(r => `${r[0]} - ${r[2]} - (${r[1] || 'Sistema'}) ${r[4] ? `[${r[4]}]` : ''} ${r[3]}`).join('\n');
+                        logContainer.scrollTop = logContainer.scrollHeight;
+                    }
+                    // --- FINE CORREZIONE ---
+
+                } catch (err) {
+                    console.error("Errore dashboard:", err);
+                    const workerStatus = document.getElementById('worker-status-text');
+                    workerStatus.innerText = "Errore di connessione.";
+                    workerStatus.className = 'stat-value fs-5 text-danger';
+                }
+            }
+
+            document.querySelectorAll('#station-tabs .nav-link').forEach(tab => {
+                tab.addEventListener('shown.bs.tab', (event) => {
+                    currentFilterLocation = event.target.getAttribute('data-location');
+                    renderStationTable();
+                });
+            });
+            
+            setInterval(updateDashboard, 5000);
+
+            window.addStationRow = (name = '', url = '', location = 'Etna', deleteEnabled = false) => {
+                const list = document.getElementById('stations-list');
+                list.insertAdjacentHTML('beforeend', `
+                    <div class="row g-2 mb-2 align-items-center station-entry">
+                        <div class="col-sm-3"><input type="text" class="form-control form-control-sm" name="name" value="${name}" placeholder="Nome"></div>
+                        <div class="col-sm-4"><input type="text" class="form-control form-control-sm" name="url" value="${url}" placeholder="URL"></div>
+                        <div class="col-sm-2">
+                            <select class="form-select form-select-sm" name="location">
+                                <option value="Etna" ${location === 'Etna' ? 'selected' : ''}>Etna</option>
+                                <option value="Stromboli" ${location === 'Stromboli' ? 'selected' : ''}>Stromboli</option>
+                                <option value="Vulcano" ${location === 'Vulcano' ? 'selected' : ''}>Vulcano</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 text-center">
+                            <input type="checkbox" class="form-check-input" name="delete_enabled" ${deleteEnabled ? 'checked' : ''} title="Cancella file dopo la copia?">
+                        </div>
+                        <div class="col-sm-1 text-end">
+                            <button class="btn btn-sm btn-danger" onclick="this.closest('.station-entry').remove()"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>`);
+            };
+
+            window.loadStations = async () => {
+                try {
+                    const stations = await fetchJSON('/config');
+                    const list = document.getElementById('stations-list');
+                    list.innerHTML = '';
+                    if (stations?.length > 0)
+                        stations.forEach(s => addStationRow(s.name, s.url, s.location || 'Etna', s.delete_enabled || false));
+                    else
+                        addStationRow();
+                } catch (err) { console.error("Errore caricamento stazioni:", err); addStationRow(); }
+            };
+
+            window.saveStations = async () => {
+                try {
+                    const stations = Array.from(document.querySelectorAll('.station-entry')).map(div => ({
+                        name: div.querySelector('[name=name]').value,
+                        url: div.querySelector('[name=url]').value,
+                        location: div.querySelector('[name=location]').value,
+                        delete_enabled: div.querySelector('[name=delete_enabled]').checked
+                    })).filter(s => s.name.trim() && s.url.trim());
+                    const data = await fetchJSON('/save', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(stations)
+                    });
+                    showToast(data.message || 'Salvato', data.status || 'success');
+                } catch (err) { showToast(`Errore: ${err.message}`, 'error'); }
+            };
+
+            window.controlWorker = async (action) => {
+                try {
+                    const data = await fetchJSON(`/control/${action}`);
+                    showToast(data.message, data.status);
+                    setTimeout(updateDashboard, 1500); 
+                } catch (err) {
+                    showToast(`Errore comando: ${err.message}`, 'error');
+                }
+            };
+
+            window.showToast = (message, type = 'error') => {
+                const toastBody = toastElement.querySelector('.toast-body');
+                toastBody.textContent = message;
+                toastElement.className = 'toast align-items-center text-white border-0 ' + (type === 'success' ? 'bg-success' : 'bg-danger');
+                toast.show();
+            };
+            
+            updateDashboard();
+            loadStations();
+        });
+    </script>
+</body>
+</html>

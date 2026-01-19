@@ -1,0 +1,18 @@
+Sulla Stazione Remota (Il PC che invia i dati)
+Passo 1:
+Vai su "Windows Defender Firewall con sicurezza avanzata".
+Crea una nuova "Regola di connessione in entrata".
+Scegli Porta -> TCP.
+Inserisci la nuova porta: 5001.
+Seleziona "Consenti la connessione" e salva la regola.
+Passo 2:
+Sostituisci station_server.py
+Passso 3:
+Configurare i file .ini con:
+SOURCE_DATA_PATH = path corretto
+PORT = corretto
+Passo:
+Modifica l'attività che hai creato sull'Utilità di Pianificazione:
+Aprila e vai alla scheda "Azioni".
+Modifica l'azione esistente.
+Cambia lo script da avviare: da start_station_server.bat al nuovo script start_Stations.bat.

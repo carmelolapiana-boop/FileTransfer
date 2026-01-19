@@ -1,0 +1,1 @@
+CreateObject("Wscript.Shell").Run """" & "C:\FileTransfer\scripts\start_all.bat" & """", 0, False

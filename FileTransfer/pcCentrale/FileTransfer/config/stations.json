@@ -1,0 +1,50 @@
+[
+    {
+        "name": "Flame_Test",
+        "url": "http://testflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": true
+    },
+    {
+        "name": "ELIN",
+        "url": "http://elinflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": false
+    },
+    {
+        "name": "EILI",
+        "url": "http://eiliflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": false
+    },
+    {
+        "name": "SPL1",
+        "url": "http://spl1flame.dyn.ingv.it:5000",
+        "location": "Stromboli",
+        "delete_enabled": false
+    },
+    {
+        "name": "EMIL",
+        "url": "http://emilflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": false
+    },
+    {
+        "name": "ECUR",
+        "url": "http://ecurflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": false
+    },
+    {
+        "name": "EBRO",
+        "url": "http://ebroflame.dyn.ingv.it:5000",
+        "location": "Etna",
+        "delete_enabled": false
+    },
+    {
+        "name": "SPCO",
+        "url": "http://spcoflame.dyn.ingv.it:5000",
+        "location": "Stromboli",
+        "delete_enabled": false
+    }
+]
